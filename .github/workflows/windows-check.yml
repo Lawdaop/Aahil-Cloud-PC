@@ -1,0 +1,19 @@
+
+name: Aahil Cloud PC - Windows Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Windows host
+        shell: pwsh
+        run: |
+          ./windows/host-check.ps1
+          
