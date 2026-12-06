@@ -1,39 +1,33 @@
 
-Write-Host "=================================="
-Write-Host " AAHIL CLOUD PC - WINDOWS CHECK"
-Write-Host "=================================="
+Write-Host "=== AAHIL CLOUD PC ==="
 
-Write-Host "`n[1] Operating System"
-Get-CimInstance Win32_OperatingSystem |
-Select-Object Caption, Version, OSArchitecture
+$os = Get-CimInstance Win32_OperatingSystem
+Write-Host "`nOS: $($os.Caption)"
 
-Write-Host "`n[2] CPU Information"
-Get-CimInstance Win32_Processor |
-Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+$cpu = Get-CimInstance Win32_Processor
+Write-Host "`nCPU:"
+$cpu | ForEach-Object {
+    Write-Host "Name: $($_.Name)"
+    Write-Host "Cores: $($_.NumberOfCores)"
+    Write-Host "Threads: $($_.NumberOfLogicalProcessors)"
+}
 
-Write-Host "`n[3] RAM Information"
 $ram = Get-CimInstance Win32_ComputerSystem
-"Total RAM: {0:N2} GB" -f ($ram.TotalPhysicalMemory / 1GB)
+Write-Host "`nRAM: $([math]::Round($ram.TotalPhysicalMemory / 1GB, 2)) GB"
 
-Write-Host "`n[4] Storage Information"
+Write-Host "`nSTORAGE:"
 Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" |
-Select-Object DeviceID,
-@{Name="TotalGB";Expression={[math]::Round($_.Size/1GB,2)}},
-@{Name="FreeGB";Expression={[math]::Round($_.FreeSpace/1GB,2)}}
+ForEach-Object {
+    Write-Host "Drive: $($_.DeviceID)"
+    Write-Host "Total: $([math]::Round($_.Size / 1GB, 2)) GB"
+    Write-Host "Free: $([math]::Round($_.FreeSpace / 1GB, 2)) GB"
+}
 
-Write-Host "`n[5] Graphics Information"
+Write-Host "`nGRAPHICS:"
 Get-CimInstance Win32_VideoController |
-Select-Object Name, DriverVersion, AdapterRAM
+ForEach-Object {
+    Write-Host "GPU: $($_.Name)"
+    Write-Host "Driver: $($_.DriverVersion)"
+}
 
-Write-Host "`n=================================="
-Write-Host " WINDOWS HOST CHECK COMPLETE"
-Write-Host "=================================="
-Write-Host "`n[6] CPU and Disk Details"
-
-Get-CimInstance Win32_Processor |
-Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
-
-Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" |
-Select-Object DeviceID,
-@{Name="TotalGB";Expression={[math]::Round($_.Size/1GB,2)}},
-@{Name="FreeGB";Expression={[math]::Round($_.FreeSpace/1GB,2)}}
+Write-Host "`n=== CHECK COMPLETE ==="
